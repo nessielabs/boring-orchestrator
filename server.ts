@@ -4,6 +4,7 @@ import { fileURLToPath } from "url";
 import routes from "./routes.js";
 import { handleWebhook } from "./webhook.js";
 import { startScheduler } from "./scheduler.js";
+import { failInterruptedRuns } from "./db.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -34,7 +35,13 @@ app.get("*", (_req, res) => {
   res.sendFile(join(__dirname, "public", "index.html"));
 });
 
+// Only runs once the port is bound, so a second copy that fails to bind never
+// touches the live runs of the copy that owns the port.
 app.listen(PORT, () => {
+  const interrupted = failInterruptedRuns();
+  if (interrupted > 0) {
+    console.log(`[boring-orchestrator] Marked ${interrupted} interrupted run(s) as error`);
+  }
   console.log(`[boring-orchestrator] Running at http://localhost:${PORT}`);
   startScheduler();
 });

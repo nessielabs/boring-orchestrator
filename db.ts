@@ -212,4 +212,12 @@ export function finishRun(runId: string, status: "success" | "error", meta: { du
   `).run(status, meta.duration_ms ?? null, meta.total_cost_usd ?? null, meta.num_turns ?? null, meta.result_text ?? null, runId);
 }
 
+// At startup no run can belong to this process, so any run still marked
+// 'running' was cut off when a previous process stopped. Returns how many.
+export function failInterruptedRuns(): number {
+  return db.prepare(`
+    UPDATE runs SET status = 'error', finished_at = datetime('now'), result_text = ? WHERE status = 'running'
+  `).run("The orchestrator stopped before the run finished.").changes;
+}
+
 export default db;

@@ -37,6 +37,7 @@ PORT=3000 npm start
 - Each run streams its prompt to `claude -p --output-format stream-json` over
   stdin and stores the streamed transcript. Using stdin keeps large pre-script
   payloads out of the process argument list.
+- Runs left `running` when the server stopped are marked as errors once the next start has bound its port, so the agent can run again.
 - Agents can run on Claude or Codex. Claude uses `claude -p`; Codex uses `codex exec --json --skip-git-repo-check`.
 - Codex agents can set a per-agent reasoning effort from `none` through `max`; `xhigh` is labeled "Extra high" in the dashboard.
 - The "Dangerously skip permissions" checkbox maps to `--dangerously-skip-permissions` for Claude and `--dangerously-bypass-approvals-and-sandbox` for Codex.
