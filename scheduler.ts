@@ -18,9 +18,13 @@ export function syncScheduler(): void {
       continue;
     }
 
-    // Config changed or new agent: stop old job if exists.
-    if (scheduledJobs.has(agent.id)) {
-      scheduledJobs.get(agent.id)!.stop();
+    // Clear the old job before validation so an invalid config cannot leave
+    // a stopped task cached under the previous valid expression.
+    const oldJob = scheduledJobs.get(agent.id);
+    if (oldJob) {
+      oldJob.destroy();
+      scheduledJobs.delete(agent.id);
+      scheduledConfigs.delete(agent.id);
       console.log(`[scheduler] Rescheduling agent "${agent.name}" (config changed)`);
     }
 
@@ -56,10 +60,10 @@ export function syncScheduler(): void {
     console.log(`[scheduler] Scheduled agent "${agent.name}" with cron: ${agent.trigger_config}`);
   }
 
-  // stop jobs for agents that were removed or disabled
+  // Destroy jobs for agents that were removed or disabled.
   for (const [agentId, job] of scheduledJobs) {
     if (!activeAgentIds.has(agentId)) {
-      job.stop();
+      job.destroy();
       scheduledJobs.delete(agentId);
       scheduledConfigs.delete(agentId);
       console.log(`[scheduler] Unscheduled removed/disabled agent: ${agentId}`);
