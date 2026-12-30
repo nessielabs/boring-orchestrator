@@ -125,6 +125,8 @@
 
     async function loadAgents() {
       agents = await api('/api/agents');
+      // Enabled agents first; the sort is stable, so each group stays newest first.
+      agents.sort((a, b) => b.enabled - a.enabled);
       renderAgentList();
     }
 
